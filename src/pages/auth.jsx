@@ -4,18 +4,18 @@ import { PiLoginButton } from "../components/PiLoginButton";
 import { PI_TOKEN_STORAGE_KEY, sendTokenToParent } from "../lib/pi-auth";
 
 function Auth() {
-  const [isLogin, setIsLogin] = useState<boolean>(true);
+  const [isLogin, setIsLogin] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    const token: string | null = localStorage.getItem(PI_TOKEN_STORAGE_KEY);
+    const token = localStorage.getItem(PI_TOKEN_STORAGE_KEY);
     sendTokenToParent(token);
     if (token) {
       router.push('/dashboard');
     }
   }, [router]);
 
-  const handleEmailLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleEmailLogin = (e) => {
     e.preventDefault();
     localStorage.setItem(PI_TOKEN_STORAGE_KEY, 'email-logged-in');
     router.push('/dashboard');
