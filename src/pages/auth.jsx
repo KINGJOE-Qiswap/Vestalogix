@@ -1,24 +1,22 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PiLoginButton } from "../components/PiLoginButton";
 import { PI_TOKEN_STORAGE_KEY, sendTokenToParent } from "../lib/pi-auth";
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
-  const router = useRouter();
 
   useEffect(() => {
     const token = localStorage.getItem(PI_TOKEN_STORAGE_KEY);
     sendTokenToParent(token);
     if (token) {
-      router.push('/dashboard');
+      window.location.href = '/dashboard';
     }
-  }, [router]);
+  }, []);
 
   const handleEmailLogin = (e) => {
     e.preventDefault();
     localStorage.setItem(PI_TOKEN_STORAGE_KEY, 'email-logged-in');
-    router.push('/dashboard');
+    window.location.href = '/dashboard';
   };
 
   return (
