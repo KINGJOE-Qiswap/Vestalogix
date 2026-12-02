@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
-import { PiLoginButton } from "../components/PiLoginButton";
-import { PI_TOKEN_STORAGE_KEY, sendTokenToParent } from "../lib/pi-auth";
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem(PI_TOKEN_STORAGE_KEY);
-    sendTokenToParent(token);
+    const token = localStorage.getItem("pi_token");
     if (token) {
       window.location.href = '/dashboard';
     }
@@ -15,8 +12,12 @@ function Auth() {
 
   const handleEmailLogin = (e) => {
     e.preventDefault();
-    localStorage.setItem(PI_TOKEN_STORAGE_KEY, 'email-logged-in');
+    localStorage.setItem("pi_token", 'email-logged-in');
     window.location.href = '/dashboard';
+  };
+
+  const handlePiLogin = () => {
+    alert("Pi Login coming soon - use Email for now");
   };
 
   return (
@@ -66,7 +67,12 @@ function Auth() {
             </div>
           </div>
           <div className="mt-6">
-            <PiLoginButton />
+            <button
+              onClick={handlePiLogin}
+              className="w-full bg-yellow-400 text-black py-3 rounded-lg font-semibold hover:bg-yellow-500 transition"
+            >
+              Continue with Pi Network
+            </button>
           </div>
         </div>
       </div>
