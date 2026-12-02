@@ -1,62 +1,79 @@
 import { useEffect, useState } from "react";
-import PiLoginButton, { PI_TOKEN_STORAGE_KEY, sendTokenToParent } from "../components/PiLoginButton";
+import { useRouter } from "next/navigation";
+import { PiLoginButton } from "../components/PiLoginButton";
+import { PI_TOKEN_STORAGE_KEY, sendTokenToParent } from "../lib/pi-auth";
 
 function Auth() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState<boolean>(true);
+  const router = useRouter();
 
   useEffect(() => {
-    sendTokenToParent(localStorage.getItem(PI_TOKEN_STORAGE_KEY));
-  }, []);
+    const token: string | null = localStorage.getItem(PI_TOKEN_STORAGE_KEY);
+    sendTokenToParent(token);
+    if (token) {
+      router.push('/dashboard');
+    }
+  }, [router]);
+
+  const handleEmailLogin = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    localStorage.setItem(PI_TOKEN_STORAGE_KEY, 'email-logged-in');
+    router.push('/dashboard');
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
-        <h2 className="text-2xl font-bold text-center mb-6">
-          {isLogin ? "Login to VestaLogix" : "Create Account"}
-        </h2>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
+          <p className="text-gray-600 mt-2">Sign in to your Vestalogix account</p>
+        </div>
 
-        <form className="space-y-4">
-          {!isLogin && (
+        <form className="space-y-4" onSubmit={handleEmailLogin}>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
             <input
-              type="text"
-              placeholder="Full Name"
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              type="email"
+              placeholder="you@example.com"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none"
+              required
             />
-          )}
-          <input
-            type="email"
-            placeholder="Email Address"
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <button className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
-            {isLogin ? "Login" : "Sign Up"}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition"
+          >
+            {isLogin ? "Sign In" : "Create Account"}
           </button>
         </form>
 
-        <div className="flex items-center gap-3 my-6" aria-hidden="true">
-          <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-500 uppercase">or</span>
-          <div className="flex-1 h-px bg-gray-200" />
+        <div className="mt-6">
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-white text-gray-500">Or continue with</span>
+            </div>
+          </div>
+          <div className="mt-6">
+            <PiLoginButton />
+          </div>
         </div>
-
-        <PiLoginButton />
-
-        <p className="text-center text-sm mt-6">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-          <button
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-blue-600 font-semibold"
-          >
-            {isLogin ? "Sign Up" : "Login"}
-          </button>
-        </p>
       </div>
     </div>
   );
 }
+
 export default Auth;
