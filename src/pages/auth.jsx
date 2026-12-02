@@ -6,37 +6,41 @@ export default function Auth() {
 
   const handleEmail = (e) => {
     e.preventDefault();
-    try {
-      localStorage.setItem("pi_token", "email-logged-in");
-      window.location.href = "/dashboard";
-    } catch (err) { setMsg("Login failed, try again"); }
+    localStorage.setItem("pi_token", "email-logged-in");
+    window.location.href = "/shipper";
   };
 
   const handlePiLogin = async () => {
-    setMsg("");
+    setMsg("Connecting to Pi... please wait");
     setLoading(true);
     try {
+      // 1. Use Pi already inside Pi Browser - DO NOT load external script
       if (!window.Pi) {
-        await new Promise((resolve, reject) => {
-          const s = document.createElement("script");
-          s.src = "https://sdk.minepi.com/pi-sdk.js";
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.appendChild(s);
-        });
+        setMsg("Please open this site inside Pi Browser, not Chrome. Pi is not found here.");
+        setLoading(false);
+        return;
       }
-      if (!window.Pi) throw new Error("Pi not available. Open in Pi Browser.");
-      try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (e) { console.log("Pi init:", e); }
-      const auth = await window.Pi.authenticate(["username", "payments"], () => {});
-      localStorage.setItem("pi_token", auth.accessToken);
-      localStorage.setItem("pi_username", auth.user.username);
-      localStorage.setItem("pi_uid", auth.user.uid);
-      window.location.href = "/dashboard";
+      // 2. Init only once, safely
+      try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
+
+      // 3. Authenticate - with proper incomplete payment handler
+      const onIncompletePaymentFound = (payment) => { console.log("Incomplete payment", payment); };
+      const auth = await window.Pi.authenticate(["username"], onIncompletePaymentFound);
+
+      if (!auth || !auth.user) throw new Error("Pi did not return a user. Try again.");
+
+      localStorage.setItem("pi_token", auth.accessToken || "pi-logged-in");
+      localStorage.setItem("pi_username", auth.user.username || "Pi User");
+      localStorage.setItem("pi_uid", auth.user.uid || "");
+
+      // 4. Go to a REAL page that exists in your App.jsx
+      setMsg("Welcome " + (auth.user.username || "") + "! Opening app...");
+      setTimeout(() => { window.location.href = "/shipper"; }, 800);
     } catch (err) {
       console.log(err);
-      setMsg("Pi Login failed: " + (err?.message || "Open in Pi Browser and try again"));
+      setMsg("Pi Login did not complete: " + (err?.message || "Try again inside Pi Browser"));
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
@@ -44,7 +48,7 @@ export default function Auth() {
       <div style={{ width: "100%", maxWidth: "420px", background: "white", borderRadius: "16px", padding: "32px", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }}>
         <h1 style={{ textAlign: "center", fontSize: "28px", margin: 0 }}>Welcome Back</h1>
         <p style={{ textAlign: "center", color: "#6b7280" }}>Sign in to your Vestalogix account</p>
-        {msg && <div style={{ background: "#fef2f2", color: "#b91c1c", padding: "12px", borderRadius: "8px", fontSize: "14px", textAlign: "center", margin: "16px 0" }}>{msg}</div>}
+        {msg && <div style={{ background: "#fffbeb", color: "#92400e", padding: "12px", borderRadius: "8px", fontSize: "14px", textAlign: "center", margin: "16px 0" }}>{msg}</div>}
         <form onSubmit={handleEmail} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <input type="email" required placeholder="you@example.com" style={{ padding: "12px", border: "1px solid #d1d5db", borderRadius: "8px" }} />
           <input type="password" required placeholder="••••••••" style={{ padding: "12px", border: "1px solid #d1d5db", borderRadius: "8px" }} />
