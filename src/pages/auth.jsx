@@ -1,64 +1,95 @@
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export default function Auth() {
-  const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleEmail = (e) => {
-    e.preventDefault();
-    localStorage.setItem("pi_token", "email-logged-in");
-    window.location.href = "/shipper";
-  };
+  const [isLogin, setIsLogin] = useState(true);
+  const [piLoading, setPiLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const { signInWithPi, signInWithEmail, signUpWithEmail, clearError } = useAuth();
+  const navigate = useNavigate();
 
   const handlePiLogin = async () => {
-    setMsg("Connecting to Pi... please wait");
-    setLoading(true);
+    setError(null);
+    setPiLoading(true);
     try {
-      // 1. Use Pi already inside Pi Browser - DO NOT load external script
-      if (!window.Pi) {
-        setMsg("Please open this site inside Pi Browser, not Chrome. Pi is not found here.");
-        setLoading(false);
-        return;
+      const r = await signInWithPi();
+      if (r.success) { navigate("/shipper"); }
+      else if (r.fallback) { setError("Not in Pi Browser. Use email login below."); }
+      else { setError(r.error || "Pi auth failed"); }
+    } catch (e) { setError(e.message || "Pi auth failed"); }
+    finally { setPiLoading(false); }
+  };
+
+  const handleEmailSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setEmailLoading(true);
+    const em = e.target.elements.email;
+    const pw = e.target.elements.password;
+    const nm = e.target.elements.fullName;
+    if (!em || !pw) return;
+    const email = em.value;
+    const password = pw.value;
+    try {
+      if (isLogin) {
+        const r = await signInWithEmail(email, password);
+        if (r.success) { navigate("/shipper"); }
+        else { setError(r.error || "Login failed"); }
+      } else {
+        const r = await signUpWithEmail(email, password, nm?.value || "");
+        if (r.success) {
+          if (r.requiresConfirmation) {
+            setError("Account created! Please check your email to confirm your address before logging in.");
+          } else {
+            navigate("/shipper");
+          }
+        } else {
+          setError(r.error || "Sign up failed");
+        }
       }
-      // 2. Init only once, safely
-      try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
-
-      // 3. Authenticate - with proper incomplete payment handler
-      const onIncompletePaymentFound = (payment) => { console.log("Incomplete payment", payment); };
-      const auth = await window.Pi.authenticate(["username"], onIncompletePaymentFound);
-
-      if (!auth || !auth.user) throw new Error("Pi did not return a user. Try again.");
-
-      localStorage.setItem("pi_token", auth.accessToken || "pi-logged-in");
-      localStorage.setItem("pi_username", auth.user.username || "Pi User");
-      localStorage.setItem("pi_uid", auth.user.uid || "");
-
-      // 4. Go to a REAL page that exists in your App.jsx
-      setMsg("Welcome " + (auth.user.username || "") + "! Opening app...");
-      setTimeout(() => { window.location.href = "/shipper"; }, 800);
-    } catch (err) {
-      console.log(err);
-      setMsg("Pi Login did not complete: " + (err?.message || "Try again inside Pi Browser"));
-      setLoading(false);
-    }
+    } catch (e) { setError(e.message || "Auth failed"); }
+    finally { setEmailLoading(false); }
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f9fafb", padding: "16px", fontFamily: "sans-serif" }}>
-      <div style={{ width: "100%", maxWidth: "420px", background: "white", borderRadius: "16px", padding: "32px", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }}>
-        <h1 style={{ textAlign: "center", fontSize: "28px", margin: 0 }}>Welcome Back</h1>
-        <p style={{ textAlign: "center", color: "#6b7280" }}>Sign in to your Vestalogix account</p>
-        {msg && <div style={{ background: "#fffbeb", color: "#92400e", padding: "12px", borderRadius: "8px", fontSize: "14px", textAlign: "center", margin: "16px 0" }}>{msg}</div>}
-        <form onSubmit={handleEmail} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <input type="email" required placeholder="you@example.com" style={{ padding: "12px", border: "1px solid #d1d5db", borderRadius: "8px" }} />
-          <input type="password" required placeholder="••••••••" style={{ padding: "12px", border: "1px solid #d1d5db", borderRadius: "8px" }} />
-          <button type="submit" style={{ background: "#7c3aed", color: "white", padding: "14px", borderRadius: "8px", border: "none", fontWeight: "bold", cursor: "pointer" }}>Sign In</button>
-        </form>
-        <p style={{ textAlign: "center", color: "#9ca3af", fontSize: "14px", margin: "20px 0 12px" }}>Or continue with</p>
-        <button onClick={handlePiLogin} disabled={loading} style={{ width: "100%", background: "#facc15", color: "black", padding: "14px", borderRadius: "8px", border: "none", fontWeight: "bold", cursor: "pointer" }}>
-          {loading ? "Connecting to Pi..." : "Continue with Pi Network"}
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4 text-white">
+      <div className="w-full max-w-md bg-slate-900 rounded-xl shadow-2xl p-8 border border-white/10">
+        <div className="text-center mb-8">
+          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold mx-auto mb-3">V</div>
+          <h2 className="text-2xl font-bold text-white mb-2">{isLogin ? "Login to Vestalogix" : "Create Account"}</h2>
+          <p className="text-sm text-slate-400">{isLogin ? "Sign in to manage shipments" : "Join Vestalogix today"}</p>
+        </div>
+        {error && (
+          <div className="mb-6 p-4 rounded-lg bg-red-900/20 border border-red-500/30 text-red-400 text-sm">{error}<button onClick={clearError} className="ml-2 text-slate-400 hover:text-white text-xs">x</button></div>
+        )}
+        <button onClick={handlePiLogin} disabled={piLoading} className={piLoading ? "w-full mb-6 px-6 py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2 opacity-70 cursor-not-allowed bg-blue-600" : "w-full mb-6 px-6 py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>
+          {piLoading ? (<div className="animate-spin inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>) : (<><span>🟣</span> Continue with Pi Network</>)}
         </button>
-        <p style={{ textAlign: "center", marginTop: "16px" }}><a href="/" style={{ color: "#7c3aed" }}>← Back to Home</a></p>
+        <div className="relative mb-6">
+          <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-white/20"></span></div>
+          <span className="relative px-4 text-xs font-medium text-slate-500 bg-slate-900">Or continue with email</span>
+        </div>
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Full Name</label>
+              <input name="fullName" type="text" placeholder="Full Name" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+            </div>
+          )}
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Email Address</label>
+            <input name="email" type="email" placeholder="Email Address" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
+            <input name="password" type="password" placeholder="Password" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <button type="submit" disabled={emailLoading} className={emailLoading ? "w-full py-3 rounded-lg text-white font-semibold opacity-70 cursor-not-allowed bg-blue-600" : "w-full py-3 rounded-lg text-white font-semibold bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>{emailLoading ? "Processing..." : isLogin ? "Login" : "Sign Up"}</button>
+        </form>
+        <p className="text-center text-sm mt-6 text-slate-400">{isLogin ? "Don't have an account?" : "Already have an account?"}<button onClick={() => setIsLogin(!isLogin)} className="text-blue-400 font-semibold hover:text-blue-300">{isLogin ? "Sign Up" : "Login"}</button></p>
+        <p className="text-center text-xs text-slate-500 mt-4">Open in Pi Browser for Pi Network login</p>
       </div>
     </div>
   );

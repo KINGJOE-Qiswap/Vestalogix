@@ -1,64 +1,115 @@
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
+import { useAuth } from "../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
-function NewShipment() {
-  const [formData, setFormData] = useState({
-    receiverName: "",
-    address: "",
-    weight: "",
-    type: ""
-  });
+export default function NewShipment() {
+  const [fd, setFd] = useState({ receiverName: "", origin: "", destination: "", weight: "", shipmentType: "", declaredValue: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setFd({ ...fd, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Shipment Created! - " + JSON.stringify(formData));
+    setError(null);
+    setLoading(true);
+    try {
+      const trackingId = "VES" + Date.now().toString(36).toUpperCase();
+      const { data, error: err } = await supabase
+        .from("shipments")
+        .insert({
+          tracking_id: trackingId,
+          sender_id: user?.id,
+          sender_name: user?.user_metadata?.full_name || "Customer",
+          receiver_name: fd.receiverName,
+          origin: fd.origin,
+          destination: fd.destination,
+          weight: parseFloat(fd.weight),
+          shipment_type: fd.shipmentType,
+          declared_value: parseFloat(fd.declaredValue) || 0,
+          status: "Pending",
+          created_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+      if (err) throw err;
+      await supabase.from("tracking_events").insert({
+        shipment_id: data.id,
+        status: "Pending",
+        location: fd.origin,
+        note: "Shipment created",
+        created_at: new Date().toISOString()
+      });
+      await supabase.from("escrow").insert({
+        shipment_id: data.id,
+        amount: parseFloat(fd.declaredValue) || 0,
+        status: "Pending",
+        created_at: new Date().toISOString()
+      });
+      setSuccess(true);
+    } catch (e) { setError(e.message || "Failed to create shipment"); }
+    finally { setLoading(false); }
   };
 
+  if (success) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white p-4 flex items-center justify-center">
+        <div className="max-w-md bg-slate-900 rounded-xl shadow-2xl p-8 border border-white/10 text-center">
+          <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-6">✓</div>
+          <h2 className="text-2xl font-bold mb-4">Shipment Created!</h2>
+          <p className="text-slate-400 mb-6">Your shipment has been created.</p>
+          <p className="text-blue-400 font-mono font-bold mb-8">Tracking ID: VES{Date.now().toString(36).toUpperCase()}</p>
+          <button onClick={() => navigate("/shipper")} className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg">Go to Dashboard</button>
+        </div>
+      </div>
+  );
+  }
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow">
+    <div className="min-h-screen bg-slate-950 text-white p-4">
+      <div className="max-w-md mx-auto bg-slate-900 rounded-xl shadow-2xl p-8 border border-white/10">
         <h2 className="text-2xl font-bold mb-6">Create New Shipment</h2>
+        {error && (<div className="mb-6 p-4 rounded-lg bg-red-900/20 border border-red-500/30 text-red-400 text-sm">{error}</div>)}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            name="receiverName"
-            onChange={handleChange}
-            placeholder="Receiver Full Name"
-            className="w-full px-4 py-2 border rounded-lg"
-          />
-          <input
-            name="address"
-            onChange={handleChange}
-            placeholder="Delivery Address"
-            className="w-full px-4 py-2 border rounded-lg"
-          />
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              name="weight"
-              onChange={handleChange}
-              placeholder="Weight (kg)"
-              className="w-full px-4 py-2 border rounded-lg"
-            />
-            <select
-              name="type"
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg"
-            >
-              <option value="">Select Type</option>
-              <option value="Document">Document</option>
-              <option value="Parcel">Parcel</option>
-              <option value="Fragile">Fragile</option>
-            </select>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Receiver Full Name</label>
+            <input name="receiverName" onChange={handleChange} placeholder="Receiver Full Name" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
           </div>
-          <button className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-semibold">
-            Create Shipment
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Origin</label>
+            <input name="origin" onChange={handleChange} placeholder="Origin City" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Destination</label>
+            <input name="destination" onChange={handleChange} placeholder="Destination City" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Weight (kg)</label>
+              <input name="weight" onChange={handleChange} type="number" placeholder="Weight" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Type</label>
+              <select name="shipmentType" onChange={handleChange} className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all">
+                <option value="">Select Type</option>
+                <option value="Document">Document</option>
+                <option value="Parcel">Parcel</option>
+                <option value="Fragile">Fragile</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Declared Value (Pi)</label>
+            <input name="declaredValue" onChange={handleChange} type="number" placeholder="0.0" className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <button type="submit" disabled={loading} className={loading ? "w-full py-3 rounded-lg text-white font-semibold opacity-70 cursor-not-allowed bg-blue-600" : "w-full py-3 rounded-lg text-white font-semibold bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>
+            {loading ? "Creating..." : "Create Shipment"}
           </button>
         </form>
       </div>
     </div>
   );
 }
-
-export default NewShipment

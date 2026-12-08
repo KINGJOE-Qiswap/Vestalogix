@@ -1,14 +1,52 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-export default function Landing(){
+import React, { useEffect } from 'react';
+import Navbar from '../components/Navbar';
+import Hero from '../components/Hero';
+import Services from '../components/Services';
+import About from '../components/About';
+import Contact from '../components/Contact';
+import Footer from '../components/Footer';
+
+export default function Landing() {
+  useEffect(() => {
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Reveal-on-scroll animation using Intersection Observer
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal-active');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' },
+    );
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-8">
-      <h1 className="text-5xl font-bold mb-4">VestaLogix 🚚</h1>
-      <p className="text-xl mb-8 text-slate-300">On-demand freight logistics for Africa</p>
-      <div className="flex gap-4">
-        <Link to="/auth" className="bg-blue-600 px-6 py-3 rounded-lg">Get Started</Link>
-        <Link to="/tracking" className="bg-white text-black px-6 py-3 rounded-lg">Track Shipment</Link>
-      </div>
+    <div className="bg-slate-950 text-slate-100 min-h-screen selection:bg-blue-600/30 selection:text-white">
+      <Navbar />
+      <main>
+        <Hero />
+        <Services />
+        <About />
+        <Contact />
+      </main>
+      <Footer />
     </div>
-  )
+  );
 }
