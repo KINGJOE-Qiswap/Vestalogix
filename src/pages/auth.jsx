@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
 import { useNavigate } from "react-router-dom";
 
 export default function Auth() {
@@ -7,8 +8,17 @@ export default function Auth() {
   const [piLoading, setPiLoading] = useState(false);
   const [emailLoading, setEmailLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { signInWithPi, signInWithEmail, signUpWithEmail, clearError } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
+
+  // Show toast when auth error occurs
+  useEffect(() => {
+    if (error) {
+      showToast(error, 'error');
+    }
+  }, [error, showToast]);
 
   const handlePiLogin = async () => {
     setError(null);
@@ -61,9 +71,6 @@ export default function Auth() {
           <h2 className="text-2xl font-bold text-white mb-2">{isLogin ? "Login to Vestalogix" : "Create Account"}</h2>
           <p className="text-sm text-slate-400">{isLogin ? "Sign in to manage shipments" : "Join Vestalogix today"}</p>
         </div>
-        {error && (
-          <div className="mb-6 p-4 rounded-lg bg-red-900/20 border border-red-500/30 text-red-400 text-sm">{error}<button onClick={clearError} className="ml-2 text-slate-400 hover:text-white text-xs">x</button></div>
-        )}
         <button onClick={handlePiLogin} disabled={piLoading} className={piLoading ? "w-full mb-6 px-6 py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2 opacity-70 cursor-not-allowed bg-blue-600" : "w-full mb-6 px-6 py-3 rounded-lg text-white font-semibold flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>
           {piLoading ? (<div className="animate-spin inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>) : (<><span>🟣</span> Continue with Pi Network</>)}
         </button>
@@ -82,9 +89,31 @@ export default function Auth() {
             <label className="block text-sm font-medium text-slate-300 mb-1">Email Address</label>
             <input name="email" type="email" placeholder="Email Address" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
           </div>
-          <div>
+          <div className="relative">
             <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
-            <input name="password" type="password" placeholder="Password" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+            <input
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Password"
+              required
+              className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all pr-12"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            >
+              {showPassword ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.482 7.225 8.016 4.5 12 4.5c3.984 0 8.518 2.725 9.542 7.5M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A18.6 18.6 0 0112 16c-2.366 0-4.612.66-6.582 1.825M18 12a6 6 0 00-9 0 6 6 0 009 0zm-9 0a3 3 0 01-3-3 3 3 0 013-3 3 3 0 013 3 3 3 0 01-3 3zM12 6.75a3 3 0 11-6 0 3 3 0 016 0zM11.25 15c-.466 0-.909-.1-1.31-.27a3 3 0 01-2.19-2.19c-.17-.401-.27-.844-.27-1.31 0-.762.302-1.457.805-2.018a3 3 0 012.19-2.19c.401-.17.844-.27 1.31-.27.762 0 1.457.302 2.018.805a3 3 0 012.19 2.19c.17.401.27.844.27 1.31 0 .762-.302 1.457-.805 2.018a3 3 0 01-2.19 2.19z" />
+                </svg>
+              )}
+            </button>
           </div>
           <button type="submit" disabled={emailLoading} className={emailLoading ? "w-full py-3 rounded-lg text-white font-semibold opacity-70 cursor-not-allowed bg-blue-600" : "w-full py-3 rounded-lg text-white font-semibold bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>{emailLoading ? "Processing..." : isLogin ? "Login" : "Sign Up"}</button>
         </form>

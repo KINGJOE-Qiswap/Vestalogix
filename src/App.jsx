@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ToastProvider } from './contexts/ToastContext';
 import Landing from './pages/landing';
 import Auth from './pages/auth';
 import ShipperDashboard from './pages/shipperdashboard';
@@ -11,6 +12,7 @@ import TrackingShipment from './pages/trackingshipment';
 import ShipmentDetail from './pages/shipmentdetail';
 import Privacy from "./pages/privacy";
 import Terms from "./pages/terms";
+import ToastContainer from './components/ToastContainer';
 
 function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
@@ -50,20 +52,23 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
-          <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
-          <Route path="/new" element={<NewShipment />} />
-          <Route path="/tracking" element={<TrackingShipment />} />
-          <Route path="/shipment/:id" element={<ShipmentDetail />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-        </Routes>
-      </Router>
+      <ToastProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
+            <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/new" element={<NewShipment />} />
+            <Route path="/tracking" element={<TrackingShipment />} />
+            <Route path="/shipment/:id" element={<ShipmentDetail />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+          </Routes>
+          <ToastContainer />
+        </Router>
+      </ToastProvider>
     </AuthProvider>
   );
 }
