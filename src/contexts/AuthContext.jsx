@@ -7,8 +7,15 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isPiBrowser, setIsPiBrowser] = useState(false);
 
   useEffect(() => {
+    // Detect Pi Browser (userAgent contains 'Pi' or window.Pi is defined)
+    const detected =
+      typeof window !== 'undefined' &&
+      (window.navigator.userAgent.includes('Pi') || window.Pi !== undefined);
+    setIsPiBrowser(detected);
+
     // Check for existing session on load
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) {
@@ -65,8 +72,9 @@ export function AuthProvider({ children }) {
 
       if (supabaseError) throw supabaseError;
 
-      // Ensure profile exists in profiles table
       if (data.user) {
+        setUser(data.user);
+        // Ensure profile exists in profiles table
         const { error: profileError } = await supabase
           .from('profiles')
           .upsert({
@@ -97,6 +105,7 @@ export function AuthProvider({ children }) {
         password,
       });
       if (error) throw error;
+      setUser(data.user);
       return { success: true, user: data.user };
     } catch (err) {
       const msg = err.message || 'Login failed';
@@ -148,6 +157,7 @@ export function AuthProvider({ children }) {
       user,
       loading,
       error,
+      isPiBrowser,
       signInWithPi,
       signInWithEmail,
       signUpWithEmail,
