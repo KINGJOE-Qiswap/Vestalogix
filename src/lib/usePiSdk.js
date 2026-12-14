@@ -1,7 +1,22 @@
 import { useEffect, useState } from "react";
 
-const SDK_TIMEOUT_MS = 10000;
+const SDK_TIMEOUT_MS = 15000;
 let initPromise = null;
+
+// Pi Browser detection (Chrome/desktop must NOT see the Pi button or call Pi SDK)
+export function isPiBrowser() {
+  if (typeof window === "undefined") return false;
+  const ua = window.navigator && window.navigator.userAgent ? window.navigator.userAgent : "";
+  return !!window.Pi || ua.includes("PiBrowser");
+}
+
+// Mainnet = sandbox:false, Testnet = sandbox:true
+export function getPiSandbox() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname || "";
+  if (host.includes("vestalogix-test.vercel.app")) return true;
+  return false;
+}
 
 function waitForPiSdk() {
   return new Promise((resolve, reject) => {
@@ -19,14 +34,15 @@ function waitForPiSdk() {
   });
 }
 
-export function initPiSdk() {
+// Initialize Pi SDK once. Domain-aware sandbox. Must fully resolve before Pi.authenticate().
+export async function initPiSdk() {
+  if (!isPiBrowser()) {
+    throw new Error("Pi SDK only available in Pi Browser");
+  }
   if (!initPromise) {
     initPromise = waitForPiSdk()
-      .then((Pi) => {
-        Pi.init({
-          version: "2.0",
-          sandbox: false,
-        });
+      .then(async (Pi) => {
+        await Pi.init({ version: "2.0", sandbox: getPiSandbox() });
         return Pi;
       })
       .catch((error) => {
@@ -42,18 +58,17 @@ export function usePiSdk() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!isPiBrowser()) {
+      setStatus("idle");
+      setError(null);
+      return;
+    }
     let cancelled = false;
     initPiSdk()
-      .then(() => !cancelled && setStatus("ready"))
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err.message);
-        setStatus("error");
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then(() => { if (!cancelled) setStatus("ready"); })
+      .catch((err) => { if (!cancelled) { setError(err.message); setStatus("error"); } });
+    return () => { cancelled = true; };
   }, []);
 
-  return { ready: status === "ready", status, error };
+  return { ready: status === "ready", status, error, isPiBrowser: isPiBrowser() };
 }

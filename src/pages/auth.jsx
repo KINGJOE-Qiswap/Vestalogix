@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -42,6 +42,13 @@ export default function Auth() {
     if (!em || !pw) return;
     const email = em.value;
     const password = pw.value;
+
+    // Password min 6 chars - clear error if too short (Pi failures never block email flow)
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      setEmailLoading(false);
+      return;
+    }
     try {
       if (isLogin) {
         const r = await signInWithEmail(email, password);
@@ -98,6 +105,7 @@ export default function Auth() {
               type={showPassword ? 'text' : 'password'}
               placeholder="Password"
               required
+              minLength={6}
               className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all pr-12"
             />
             <button
@@ -119,8 +127,20 @@ export default function Auth() {
           </div>
           <button type="submit" disabled={emailLoading} className={emailLoading ? "w-full py-3 rounded-lg text-white font-semibold opacity-70 cursor-not-allowed bg-blue-600" : "w-full py-3 rounded-lg text-white font-semibold bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>{emailLoading ? "Processing..." : isLogin ? "Login" : "Sign Up"}</button>
         </form>
-        <p className="text-center text-sm mt-6 text-slate-400">{isLogin ? "Don't have an account?" : "Already have an account?"}<button onClick={() => setIsLogin(!isLogin)} className="text-blue-400 font-semibold hover:text-blue-300">{isLogin ? "Sign Up" : "Login"}</button></p>
-        <p className="text-center text-xs text-slate-500 mt-4">Open in Pi Browser for Pi Network login</p>
+        <p className="text-center text-sm mt-6 text-slate-400">
+          {isLogin ? "Don't have an account?" : "Already have an account?"}
+          <button onClick={() => setIsLogin(!isLogin)} className="text-blue-400 font-semibold hover:text-blue-300">{isLogin ? "Sign Up" : "Login"}</button>
+        </p>
+        {/* Forgot Password link (login only) */}
+        {isLogin && (
+          <p className="text-center text-xs text-slate-400 mt-2">
+            <Link to="/forgot-password" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">Forgot Password?</Link>
+          </p>
+        )}
+        {/* Only show "Open in Pi Browser" hint when NOT already in Pi Browser */}
+        {!isPiBrowser && (
+          <p className="text-center text-xs text-slate-500 mt-4">Open in Pi Browser for Pi Network login</p>
+        )}
       </div>
     </div>
   );

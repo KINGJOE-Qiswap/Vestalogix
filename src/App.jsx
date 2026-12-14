@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import Landing from './pages/landing';
 import Auth from './pages/auth';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import ShipperDashboard from './pages/shipperdashboard';
 import CarrierDashboard from './pages/carrierdashboard';
 import AdminDashboard from './pages/admindashboard';
@@ -40,16 +42,6 @@ function ProtectedRoute({ children, role }) {
 }
 
 export default function App() {
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !window.Pi) {
-      const script = document.createElement('script');
-      script.src = 'https://resources.minepi.com/sdk/sdk.js';
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
-  }, []);
-
   return (
     <AuthProvider>
       <ToastProvider>
@@ -57,6 +49,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
             <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />

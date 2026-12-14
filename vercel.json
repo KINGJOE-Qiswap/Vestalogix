@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/validation-key.txt", "destination": "/api/validation-key" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

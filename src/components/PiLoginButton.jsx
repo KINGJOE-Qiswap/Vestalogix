@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { initPiSdk, usePiSdk } from "../lib/usePiSdk";
+import { useState, useEffect } from "react";
+import { initPiSdk, usePiSdk, isPiBrowser } from "../lib/usePiSdk";
 
 function onIncompletePaymentFound(payment) {
   console.log("Incomplete Pi payment found:", payment);
@@ -24,20 +24,30 @@ export function sendTokenToParent(accessToken, user) {
 }
 
 function PiLoginButton({ onLogin }) {
+  const piBrowser = isPiBrowser();
   const { ready, status, error: sdkError } = usePiSdk();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
 
+  // Chrome / desktop: do NOT render Pi button, do NOT call Pi.init() or Pi.authenticate()
+  if (!piBrowser) {
+    return null;
+  }
+
   async function handleClick() {
-    if (!window.Pi) {
-      alert("Open in Pi Browser");
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
-      const Pi = await initPiSdk();
+      // NEVER call Pi.authenticate() until Pi.init() has resolved
+      let Pi;
+      try {
+        Pi = await initPiSdk();
+      } catch (initErr) {
+        setError("Pi SDK failed to init - check Mainnet domain validation");
+        return;
+      }
+
       const result = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
       console.log("Pi.authenticate result:", result);
       const accessToken = result.accessToken;
@@ -64,6 +74,10 @@ function PiLoginButton({ onLogin }) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    // no-op
+  }, []);
 
   if (user) {
     return (
