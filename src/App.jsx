@@ -9,6 +9,7 @@ import ResetPassword from './pages/ResetPassword';
 import ShipperDashboard from './pages/shipperdashboard';
 import CarrierDashboard from './pages/carrierdashboard';
 import AdminDashboard from './pages/admindashboard';
+import Dashboard from './pages/dashboard';
 import NewShipment from './pages/newshipment';
 import TrackingShipment from './pages/trackingshipment';
 import ShipmentDetail from './pages/shipmentdetail';
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
             <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/new" element={<NewShipment />} />
             <Route path="/tracking" element={<TrackingShipment />} />
             <Route path="/shipment/:id" element={<ShipmentDetail />} />

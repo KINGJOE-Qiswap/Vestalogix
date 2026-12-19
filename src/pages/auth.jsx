@@ -39,7 +39,7 @@ export default function Auth() {
     try {
       if (isLogin) {
         const r = await signInWithEmail(email, password);
-        if (r.success) { navigate("/shipper"); }
+        if (r.success) { navigate("/dashboard", { replace: true }); }
         else { setError(r.error || "Login failed"); }
       } else {
         const r = await signUpWithEmail(email, password, nm?.value || "");
@@ -47,7 +47,7 @@ export default function Auth() {
           if (r.requiresConfirmation) {
             setError("Account created! Please check your email to confirm your address before logging in.");
           } else {
-            navigate("/shipper");
+            navigate("/dashboard", { replace: true });
           }
         } else {
           setError(r.error || "Sign up failed");
