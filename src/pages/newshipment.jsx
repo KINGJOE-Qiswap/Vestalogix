@@ -37,19 +37,15 @@ export default function NewShipment() {
         .select()
         .single();
       if (err) throw err;
-      await supabase.from("tracking_events").insert({
+      const { error: trackingError } = await supabase.from("tracking_events").insert({
         shipment_id: data.id,
+        tracking_id: trackingId,
         status: "Pending",
         location: fd.origin,
-        note: "Shipment created",
+        description: "Shipment created",
         created_at: new Date().toISOString()
       });
-      await supabase.from("escrow").insert({
-        shipment_id: data.id,
-        amount: parseFloat(fd.declaredValue) || 0,
-        status: "Pending",
-        created_at: new Date().toISOString()
-      });
+      if (trackingError) throw trackingError;
       setSuccess(true);
     } catch (e) { setError(e.message || "Failed to create shipment"); }
     finally { setLoading(false); }

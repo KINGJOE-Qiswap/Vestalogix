@@ -34,7 +34,7 @@ export default function CarrierDashboard() {
     try {
       const { error: err } = await supabase
         .from("shipments")
-        .update({ status: "In Transit", carrier_id: user?.id })
+        .update({ status: "In Transit", courier_id: user?.id })
         .eq("id", id);
       if (err) throw err;
       loadJobs();

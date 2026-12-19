@@ -18,7 +18,7 @@ export default function TrackingShipment() {
     try {
       const { data, error: err } = await supabase
         .from("shipments")
-        .select("*, tracking_events(*), documents(*), escrow(*)")
+        .select("*, tracking_events(*)")
         .eq("tracking_id", id)
         .single();
       if (err) throw err;
@@ -51,16 +51,8 @@ export default function TrackingShipment() {
           </div>
           {shipment.tracking_events && shipment.tracking_events.length > 0 && (
             <div className="mt-8"><h3 className="text-lg font-bold mb-4">Tracking History</h3><div className="space-y-4">{shipment.tracking_events.map((e, i) => (
-              <div key={i} className="flex gap-4"><div className="w-2 h-2 rounded-full bg-blue-500 mt-2 flex-shrink-0"></div><div className="pl-2 border-l-2 border-white/10"><p className="text-sm font-bold">{e.location}</p><p className="text-sm text-slate-400">{e.status} • {new Date(e.created_at).toLocaleDateString()}</p>{e.note && (<p className="text-xs text-slate-500 mt-1">{e.note}</p>)}</div></div>
+              <div key={i} className="flex gap-4"><div className="w-2 h-2 rounded-full bg-blue-500 mt-2 flex-shrink-0"></div><div className="pl-2 border-l-2 border-white/10"><p className="text-sm font-bold">{e.location}</p><p className="text-sm text-slate-400">{e.status} • {new Date(e.created_at).toLocaleDateString()}</p>{e.description && (<p className="text-xs text-slate-500 mt-1">{e.description}</p>)}</div></div>
             ))}</div></div>
-          )}
-          {shipment.documents && shipment.documents.length > 0 && (
-            <div className="mt-8"><h3 className="text-lg font-bold mb-4">Documents</h3><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{shipment.documents.map((d) => (
-              <div key={d.id} className="bg-slate-800/50 p-4 rounded-lg border border-white/10"><p className="font-bold">{d.title}</p><p className="text-sm text-slate-400">{d.document_type}</p><a href={d.file_url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 mt-2 inline-block">View →</a></div>
-            ))}</div></div>
-          )}
-          {shipment.escrow && (
-            <div className="mt-8 p-4 rounded-lg border border-blue-500/30 bg-blue-900/20"><h3 className="font-bold text-blue-400 mb-2">Escrow Payment</h3><p className="text-sm text-slate-400">Amount: {shipment.escrow.amount} Pi</p><p className="text-sm text-slate-400">Status: {shipment.escrow.status}</p></div>
           )}
         </div>
       </div>
