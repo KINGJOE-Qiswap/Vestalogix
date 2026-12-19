@@ -68,6 +68,10 @@ ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS courier_name text;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
 
+ALTER TABLE public.shipments ALTER COLUMN id SET DEFAULT gen_random_uuid();
+UPDATE public.shipments SET id = gen_random_uuid() WHERE id IS NULL;
+ALTER TABLE public.shipments ALTER COLUMN id SET NOT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS shipments_id_unique_idx ON public.shipments (id);
 
 CREATE TABLE IF NOT EXISTS public.tracking_events (
@@ -100,7 +104,7 @@ BEGIN
       ADD CONSTRAINT tracking_events_shipment_id_fkey
       FOREIGN KEY (shipment_id) REFERENCES public.shipments(id) ON DELETE CASCADE;
   END IF;
-END
+END;
 $$;
 
 ALTER TABLE public.shipments ENABLE ROW LEVEL SECURITY;
