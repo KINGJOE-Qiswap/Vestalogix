@@ -51,17 +51,17 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4">Resources</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-sm text-slate-400 hover:text-white transition-colors">
+                <a href="/track" className="text-sm text-slate-400 hover:text-white transition-colors">
                   Track Shipment
                 </a>
               </li>
               <li>
-                <a href="#" className="text-sm text-slate-400 hover:text-white transition-colors">
+                <a href="#services" className="text-sm text-slate-400 hover:text-white transition-colors">
                   Get a Quote
                 </a>
               </li>
               <li>
-                <a href="#" className="text-sm text-slate-400 hover:text-white transition-colors">
+                <a href="#contact" className="text-sm text-slate-400 hover:text-white transition-colors">
                   Help Center
                 </a>
               </li>

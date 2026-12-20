@@ -58,6 +58,7 @@ export default function App() {
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/new" element={<NewShipment />} />
             <Route path="/tracking" element={<TrackingShipment />} />
+            <Route path="/track" element={<TrackingShipment />} />
             <Route path="/shipment/:id" element={<ShipmentDetail />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />

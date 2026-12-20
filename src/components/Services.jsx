@@ -1,11 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const services = [
   {
     title: 'Freight Forwarding',
-    description:
+    shortDescription:
       'End-to-end ocean, air, and road freight with real-time tracking and competitive rates across major trade routes.',
+    description:
+      'Vestalogix moves parcels and cargo by land, air and sea — within Lagos, across Nigeria, and from Nigeria to Canada and worldwide.',
+    includes: [
+      'Intrastate (within Lagos by land)',
+      'Interstate (state to state by land and air)',
+      'International (Nigeria to Canada / worldwide by air and sea)',
+      'Door-to-door pickup',
+      'Export documentation',
+      'Tracking with Tracking ID',
+    ],
+    howItWorks: [
+      'Request quote on WhatsApp',
+      'Drop off in Ikeja or request pickup',
+      'Track with Tracking ID',
+      'Doorstep delivery.',
+    ],
+    pricing: [
+      { label: 'Within Lagos', price: 'From ₦1,500', time: 'Same day, 1-3 hrs' },
+      { label: 'Lagos to Abuja / PH / Kano (Land)', price: 'From ₦3,500', time: '24-72 hrs' },
+      { label: 'Lagos to Abuja Air (5kg)', price: 'From ₦21,000', time: '24-48 hrs' },
+      { label: 'Lagos to Ontario Value Air', price: 'From ₦14,500/kg (10kg min)', time: '10-15 business days' },
+      { label: 'Lagos to Canada Express', price: 'From ₦25,000/kg (1kg min)', time: '3-5 days' },
+      { label: 'Lagos to Canada Sea', price: 'From ₦400/kg (100kg min)', time: '2-4 months' },
+    ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -15,8 +39,27 @@ const services = [
   },
   {
     title: 'Warehousing & Storage',
-    description:
+    shortDescription:
       'Secure, climate-controlled storage solutions with inventory management and flexible short- or long-term options.',
+    description:
+      'Secure storage in Ikeja, Lagos for businesses, online sellers and individuals before interstate or international shipping.',
+    includes: [
+      'Pallet storage',
+      'Dedicated space 50sqm-500sqm',
+      'Inventory tracking',
+      'Pick, pack and dispatch',
+    ],
+    howItWorks: [
+      'Contact us for a storage quote',
+      'Deliver goods to our Ikeja warehouse',
+      'We track your inventory',
+      'Pick, pack and dispatch on demand',
+    ],
+    pricing: [
+      { label: 'Pallet storage', price: 'From ₦15,000/pallet/month', time: '' },
+      { label: 'Handling', price: '₦2,500/pallet', time: '' },
+      { label: 'Dedicated space', price: 'From ₦9,000/sqm/month (min 3 months)', time: '' },
+    ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 10v10a2 2 0 002 2h14a2 2 0 002-2V10M3 10l3 4m0 0L6 14m0 0l3 4m-3-4V10m0 0L3 6M6 14l3-4m3 4l3 4m3-4V6m0 0l-3 4M9 6l3 4" />
@@ -25,8 +68,27 @@ const services = [
   },
   {
     title: 'Last-Mile Delivery',
-    description:
+    shortDescription:
       'Reliable door-to-door delivery connecting ports and warehouses to final customers across urban and rural areas.',
+    description:
+      'Same-day bike and van delivery across Lagos for documents, parcels, shop orders and business deliveries.',
+    includes: [
+      'Same-day bike delivery',
+      'Van delivery for larger parcels',
+      'Documents and shop orders',
+      'Business deliveries across Lagos',
+    ],
+    howItWorks: [
+      'Request a delivery quote',
+      'We pick up your item',
+      'Same-day delivery across Lagos',
+      'Proof of delivery provided',
+    ],
+    pricing: [
+      { label: 'Short distance', price: '₦1,500-₦3,000', time: '' },
+      { label: 'Medium distance', price: '₦3,000-₦5,500', time: '' },
+      { label: 'Long distance within Lagos', price: '₦5,000-₦10,000+', time: '' },
+    ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 4a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V4z" />
@@ -37,8 +99,27 @@ const services = [
   },
   {
     title: 'Customs Clearance',
-    description:
+    shortDescription:
       'Hassle-free documentation and border compliance handled by experienced brokers to keep your goods moving.',
+    description:
+      'We handle Nigeria Customs Service (Form M, PAAR) and Canada CBSA clearance so shipments are not stuck at the port.',
+    includes: [
+      'Form M + PAAR support',
+      'Duty calculation',
+      'SON / NAFDAC guidance if needed',
+      'Port to warehouse haulage arrangement',
+    ],
+    howItWorks: [
+      'Submit your shipment documents',
+      'We handle Form M and PAAR processing',
+      'Duty calculated and paid (PAAR shown first)',
+      'Goods cleared and delivered to warehouse',
+    ],
+    pricing: [
+      { label: 'Service support', price: 'From ₦30,000', time: '' },
+      { label: 'Government duty', price: '5-35% of CIF value + VAT 7.5%', time: '' },
+      { label: 'Clearance time', price: '5-15 working days (if documents complete)', time: '' },
+    ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -47,9 +128,25 @@ const services = [
   },
 ];
 
+const WHATSAPP_NUMBER = '2347079697874';
+
+function whatsappUrl(serviceName) {
+  const text = `Hi Vestalogix, I would like an exact quote for ${serviceName}.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
 export default function Services() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+
+  const openService = (service) => {
+    setSelectedService(service);
+    setModalOpen(true);
+  };
+
   return (
-    <section id="services" className="reveal py-20 bg-slate-950">
+    <>
+      <section id="services" className="reveal py-20 bg-slate-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Comprehensive Logistics Services</h2>
@@ -62,7 +159,8 @@ export default function Services() {
           {services.map((service) => (
             <div
               key={service.title}
-              className="group bg-slate-900 border border-white/10 rounded-2xl p-8 hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300"
+              className="group bg-slate-900 border border-white/10 rounded-2xl p-8 hover:border-blue-500/50 hover:bg-slate-800/50 transition-all duration-300 cursor-pointer"
+              onClick={() => openService(service)}
             >
               <div className="w-12 h-12 bg-blue-600/20 border border-blue-600/30 rounded-xl flex items-center justify-center text-blue-400 mb-6 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                 {service.icon}
@@ -70,17 +168,127 @@ export default function Services() {
               <h3 className="text-xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors">
                 {service.title}
               </h3>
-              <p className="text-sm text-slate-400 leading-relaxed mb-6">{service.description}</p>
-              <Link
-                to="/auth"
+              <p className="text-sm text-slate-400 leading-relaxed mb-6">{service.shortDescription}</p>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openService(service);
+                }}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Learn more <span aria-hidden="true">→</span>
-              </Link>
+              </button>
             </div>
           ))}
         </div>
       </div>
     </section>
+
+      {modalOpen && selectedService && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-slate-900 border border-white/10 rounded-2xl p-6 md:p-10 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl"
+              aria-label="Close modal"
+            >
+              ✕
+            </button>
+            <div className="flex items-center gap-3 mb-2">
+              {selectedService.icon}
+              <h2 className="text-2xl font-bold text-white">{selectedService.title}</h2>
+            </div>
+            <p className="text-slate-300 text-lg mb-8">{selectedService.description}</p>
+
+            <div className="space-y-6 mb-8">
+              <div>
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  Includes
+                </h3>
+                <ul className="space-y-2 text-slate-300 text-sm">
+                  {selectedService.includes.map((item, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-blue-400 mt-0.5">✓</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  How it works
+                </h3>
+                <ol className="space-y-3 text-slate-300 text-sm">
+                  {selectedService.howItWorks.map((step, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        {i + 1}
+                      </div>
+                      <span>{step}</span>
+                    </div>
+                  ))}
+                </ol>
+              </div>
+              <div>
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  Pricing (From prices)
+                </h3>
+                <p className="text-slate-400 text-xs mb-3">
+                  All prices are "From" prices. Final quote confirmed on WhatsApp.
+                </p>
+                <div className="space-y-3">
+                  {selectedService.pricing.map((p, i) => (
+                    <div key={i} className="flex justify-between items-center p-3 rounded-lg bg-slate-800/50 border border-white/10">
+                      <div>
+                        <span className="text-sm text-slate-300 block">{p.label}</span>
+                        <span className="text-base font-bold text-white">{p.price}</span>
+                      </div>
+                      {p.time && (
+                        <span className="text-xs text-slate-500">{p.time}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-8 border-t border-white/10 space-y-4">
+              <a
+                href={whatsappUrl(selectedService.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 115.368-2.684 3 3 0 01-5.368 2.684z" />
+                </svg>
+                Get Exact Quote on WhatsApp
+              </a>
+              <Link
+                to="/new"
+                className="w-full py-4 bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+              >
+                Create Shipment <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

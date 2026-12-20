@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { useToast } from '../contexts/ToastContext';
 
 const contactInfo = [
   {
     label: 'Email',
-    value: 'hello@vestalogix.com',
+    value: 'vestalogix@gmail.com',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -11,8 +13,8 @@ const contactInfo = [
     ),
   },
   {
-    label: 'Phone',
-    value: '+234 1 234 5678',
+    label: 'Phone / WhatsApp',
+    value: '+2347079697874',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 011.168 0L8 8l-2.72 2.72a1 1 0 01-1.168 0L2.84 8.28a1 1 0 010-1.168zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -21,7 +23,7 @@ const contactInfo = [
   },
   {
     label: 'Office',
-    value: 'Victoria Island, Lagos, Nigeria',
+    value: 'Ikeja, Lagos, Nigeria',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -33,14 +35,32 @@ const contactInfo = [
 
 export default function Contact() {
   const [status, setStatus] = useState(null);
+  const { showToast } = useToast();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('sending');
-    setTimeout(() => {
+
+    const formData = new FormData(e.target);
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const subject = formData.get('subject');
+    const message = formData.get('message');
+
+    try {
+      const { error } = await supabase.from('contact_messages').insert([
+        { full_name: name, email, subject, message, created_at: new Date().toISOString() },
+      ]);
+
+      if (error) throw error;
+
       setStatus('success');
+      showToast('Message sent. We will reply via vestalogix@gmail.com or WhatsApp +2347079697874.', 'success');
       e.target.reset();
-    }, 1200);
+    } catch (err) {
+      setStatus('error');
+      showToast('Failed to send message. Please try again.', 'error');
+    }
   };
 
   return (
@@ -129,7 +149,7 @@ export default function Contact() {
               </button>
               {status === 'success' && (
                 <div className="p-3 rounded-lg bg-green-900/20 border border-green-500/30 text-green-400 text-sm font-medium text-center">
-                  Thank you! Your message has been sent.
+                  Message sent. We will reply via vestalogix@gmail.com or WhatsApp +2347079697874.
                 </div>
               )}
               {status === 'error' && (
