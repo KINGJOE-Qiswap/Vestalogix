@@ -13,6 +13,12 @@ import Dashboard from './pages/dashboard';
 import NewShipment from './pages/newshipment';
 import TrackingShipment from './pages/trackingshipment';
 import ShipmentDetail from './pages/shipmentdetail';
+import Documents from './pages/documents';
+import Wallet from './pages/wallet';
+import Profile from './pages/profile';
+import ContactPage from './pages/contact';
+import NotFound from './pages/notfound';
+import ProtectedLayout from './components/ProtectedLayout';
 import Privacy from "./pages/privacy";
 import Terms from "./pages/terms";
 import ToastContainer from './components/ToastContainer';
@@ -36,7 +42,7 @@ function ProtectedRoute({ children, role }) {
   }
 
   if (role && user.user_metadata?.role !== role) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
@@ -52,16 +58,28 @@ export default function App() {
             <Route path="/auth" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
-            <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/new" element={<NewShipment />} />
-            <Route path="/tracking" element={<TrackingShipment />} />
-            <Route path="/track" element={<TrackingShipment />} />
-            <Route path="/shipment/:id" element={<ShipmentDetail />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+
+            {/* All logged-in app routes share ProtectedLayout so every feature is
+                reachable after login (Dashboard, Shipments, Tracking, Documents,
+                Wallet, Profile, Contact) with no white screen / no 404. */}
+            <Route element={<ProtectedLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/shipper" element={<ProtectedRoute><ShipperDashboard /></ProtectedRoute>} />
+              <Route path="/carrier" element={<ProtectedRoute><CarrierDashboard /></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
+              <Route path="/new" element={<ProtectedRoute><NewShipment /></ProtectedRoute>} />
+              <Route path="/tracking" element={<ProtectedRoute><TrackingShipment /></ProtectedRoute>} />
+              <Route path="/track" element={<ProtectedRoute><TrackingShipment /></ProtectedRoute>} />
+              <Route path="/shipment/:id" element={<ProtectedRoute><ShipmentDetail /></ProtectedRoute>} />
+              <Route path="/documents" element={<Documents />} />
+              <Route path="/wallet" element={<Wallet />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/contact" element={<ContactPage />} />
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
           <ToastContainer />
         </Router>

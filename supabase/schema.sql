@@ -124,3 +124,26 @@ CREATE POLICY tracking_events_public_access ON public.tracking_events
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.shipments TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.tracking_events TO anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS public.contacts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name text NOT NULL,
+  email text NOT NULL,
+  subject text,
+  message text NOT NULL,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE public.contacts ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS contacts_public_insert ON public.contacts;
+CREATE POLICY contacts_public_insert ON public.contacts
+  FOR INSERT TO anon, authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS contacts_public_select ON public.contacts;
+CREATE POLICY contacts_public_select ON public.contacts
+  FOR SELECT TO authenticated
+  USING (true);
+
+GRANT SELECT, INSERT ON public.contacts TO anon, authenticated;

@@ -48,14 +48,14 @@ export default function Contact() {
     const message = formData.get('message');
 
     try {
-      const { error } = await supabase.from('contact_messages').insert([
+      const { error } = await supabase.from('contacts').insert([
         { full_name: name, email, subject, message, created_at: new Date().toISOString() },
       ]);
 
       if (error) throw error;
 
       setStatus('success');
-      showToast('Message sent. We will reply via vestalogix@gmail.com or WhatsApp +2347079697874.', 'success');
+      showToast('Message sent successfully.', 'success');
       e.target.reset();
     } catch (err) {
       setStatus('error');
@@ -149,7 +149,7 @@ export default function Contact() {
               </button>
               {status === 'success' && (
                 <div className="p-3 rounded-lg bg-green-900/20 border border-green-500/30 text-green-400 text-sm font-medium text-center">
-                  Message sent. We will reply via vestalogix@gmail.com or WhatsApp +2347079697874.
+                  Message sent successfully.
                 </div>
               )}
               {status === 'error' && (
