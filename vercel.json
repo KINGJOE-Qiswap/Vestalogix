@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/validation-key.txt", "destination": "/api/validation-key" },
-    { "source": "/assets/(.*)", "destination": "/assets/:splat" },
+    { "source": "/assets/:path*", "destination": "/assets/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
