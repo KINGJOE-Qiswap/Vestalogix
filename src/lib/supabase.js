@@ -37,6 +37,12 @@ if (isLocalhost) {
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+let supabase;
+try {
+  supabase = createClient(supabaseUrl, supabaseAnonKey);
+} catch (err) {
+  console.error('[Vestalogix] Failed to create Supabase client:', err);
+  supabase = null;
+}
 export default supabase;
-export { isLocalhost, configured };
+export { supabase, isLocalhost, configured };

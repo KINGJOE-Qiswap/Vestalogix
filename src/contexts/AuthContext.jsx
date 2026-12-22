@@ -14,6 +14,14 @@ export function AuthProvider({ children }) {
     // Detect Pi Browser (window.Pi defined or userAgent includes 'PiBrowser')
     setPiBrowser(isPiBrowser());
 
+    // Guard: if Supabase client failed to init, never stay stuck in loading state
+    if (!supabase) {
+      console.warn('[Vestalogix] Supabase client unavailable — auth will be offline');
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
     // Check for existing session on load (supabase persists session in localStorage)
     supabase.auth.getSession().then(({ data: { session }, error: sessionError }) => {
       setUser(session?.user ?? null);
