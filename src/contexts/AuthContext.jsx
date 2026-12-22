@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { initPiSdk, isPiBrowser } from '../lib/usePiSdk';
 
@@ -10,35 +10,59 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
   const [piBrowser, setPiBrowser] = useState(false);
 
+  // Refs to prevent infinite re-render loops from repeated onAuthStateChange fires
+  // (Supabase can fire onAuthStateChange on every token refresh / session check)
+  const isMounted = useRef(false);
+  const lastUserId = useRef(null);
+
   useEffect(() => {
+    isMounted.current = true;
+
     // Detect Pi Browser (window.Pi defined or userAgent includes 'PiBrowser')
     setPiBrowser(isPiBrowser());
 
     // Guard: if Supabase client failed to init, never stay stuck in loading state
     if (!supabase) {
       console.warn('[Vestalogix] Supabase client unavailable — auth will be offline');
-      setUser(null);
-      setLoading(false);
+      if (user !== null) setUser(null);
+      if (loading) setLoading(false);
       return;
     }
 
     // Check for existing session on load (supabase persists session in localStorage)
     supabase.auth.getSession().then(({ data: { session }, error: sessionError }) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
+      if (!isMounted.current) return;
+      const u = session?.user ?? null;
+      if (u?.id !== lastUserId.current) {
+        lastUserId.current = u?.id ?? null;
+        setUser(u);
+      }
+      if (loading) setLoading(false);
     }).catch(() => {
       // Supabase may be misconfigured (missing env vars) — never stay stuck in loading state
-      setUser(null);
-      setLoading(false);
+      if (!isMounted.current) return;
+      if (user !== null) setUser(null);
+      if (loading) setLoading(false);
     });
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
+      if (!isMounted.current) return;
+      const u = session?.user ?? null;
+      // Only update React state when the user id actually changes — prevents
+      // infinite re-render loops when Supabase re-fires onAuthStateChange with
+      // a new object reference for the same user.
+      if (u?.id !== lastUserId.current) {
+        lastUserId.current = u?.id ?? null;
+        setUser(u);
+      }
+      if (loading) setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted.current = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signInWithPi = useCallback(async () => {
