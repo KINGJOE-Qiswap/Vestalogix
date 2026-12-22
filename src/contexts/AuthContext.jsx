@@ -18,6 +18,10 @@ export function AuthProvider({ children }) {
     supabase.auth.getSession().then(({ data: { session }, error: sessionError }) => {
       setUser(session?.user ?? null);
       setLoading(false);
+    }).catch(() => {
+      // Supabase may be misconfigured (missing env vars) — never stay stuck in loading state
+      setUser(null);
+      setLoading(false);
     });
 
     // Listen for auth changes

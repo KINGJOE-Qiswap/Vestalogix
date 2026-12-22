@@ -1,6 +1,9 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     { "source": "/validation-key.txt", "destination": "/api/validation-key" },
+    { "source": "/assets/(.*)", "destination": "/assets/:splat" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
