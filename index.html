@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VestaLogix</title>
-    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <!-- Pi SDK loaded non-blocking at end of body so it cannot block page render / cause white screen -->
+    <script defer src="https://sdk.minepi.com/pi-sdk.js"></script>
   </body>
 </html>
