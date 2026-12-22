@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useMatch, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 const landingNavLinks = [
@@ -50,10 +50,12 @@ const mobileToggle = (isOpen, onToggle) => (
   </button>
 );
 
-const desktopLinks = (links, closeMenu) => (
+const desktopLinks = (links, closeMenu, pathname) => (
   <div className="hidden md:flex items-center gap-8">
     {links.map((link) => {
-      const isActive = useMatch(link.to || link.hash);
+      const isActive = link.to
+        ? pathname === link.to
+        : window.location.hash === link.hash;
       return (
         <Link
           key={link.name}
@@ -92,6 +94,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -123,7 +126,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {logo}
-            {desktopLinks(landingNavLinks, closeMenu)}
+            {desktopLinks(landingNavLinks, closeMenu, pathname)}
             <Link
               to="/auth"
               className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40"
@@ -157,7 +160,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {logo}
-          {desktopLinks(appLinks, closeMenu)}
+          {desktopLinks(appLinks, closeMenu, pathname)}
           <button
             onClick={handleLogout}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40"
