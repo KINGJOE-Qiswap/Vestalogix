@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../contexts/ToastContext';
 
@@ -36,6 +36,26 @@ const contactInfo = [
 export default function Contact() {
   const [status, setStatus] = useState(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    // Reveal-on-scroll animation so Contact section is visible when navigated to /contact directly
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal-active');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' },
+    );
+
+    const el = document.getElementById('contact');
+    if (el) observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
