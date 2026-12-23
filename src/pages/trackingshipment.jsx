@@ -19,7 +19,7 @@ export default function TrackingShipment() {
       const { data, error: err } = await supabase
         .from("shipments")
         .select("*, tracking_events(*)")
-        .eq("tracking_id", id)
+        .or(`tracking_id.eq.${id},tracking_number.eq.${id}`)
         .single();
       if (err) throw err;
       setShipment(data);

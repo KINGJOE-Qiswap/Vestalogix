@@ -15,11 +15,10 @@ export default function ShipmentDetail() {
     setLoading(true);
     setError(null);
     try {
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
       const { data, error: err } = await supabase
         .from("shipments")
         .select("*, tracking_events(*)")
-        .eq(isUuid ? "id" : "tracking_number", id)
+        .or(`tracking_number.eq.${id},tracking_id.eq.${id}`)
         .single();
       if (err) throw err;
       setShipment(data);

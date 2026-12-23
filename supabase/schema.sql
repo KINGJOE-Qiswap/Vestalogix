@@ -55,6 +55,20 @@ ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS tracking_number text;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS tracking_id text;
 -- Backfill existing shipments: set tracking_number = tracking_id where tracking_number is null
 UPDATE public.shipments SET tracking_number = tracking_id WHERE tracking_number IS NULL AND tracking_id IS NOT NULL;
+-- Unique constraint on tracking_number (one VES code per shipment)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'shipments_tracking_number_unique'
+      AND conrelid = 'public.shipments'::regclass
+  ) THEN
+    ALTER TABLE public.shipments
+      ADD CONSTRAINT shipments_tracking_number_unique UNIQUE (tracking_number);
+  END IF;
+END;
+$$;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS declared_value numeric;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS price numeric;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS cost numeric;
