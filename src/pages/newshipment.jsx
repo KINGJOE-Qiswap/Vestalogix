@@ -23,6 +23,7 @@ export default function NewShipment() {
         .from("shipments")
         .insert({
           tracking_id: trackingId,
+          tracking_number: trackingId,
           sender_id: user?.id,
           sender_name: user?.user_metadata?.full_name || "Customer",
           receiver_name: fd.receiverName,
@@ -58,7 +59,7 @@ export default function NewShipment() {
           <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-6">✓</div>
           <h2 className="text-2xl font-bold mb-4">Shipment Created!</h2>
           <p className="text-slate-400 mb-6">Your shipment has been created.</p>
-          <p className="text-blue-400 font-mono font-bold mb-8">Tracking ID: VES{Date.now().toString(36).toUpperCase()}</p>
+          <p className="text-blue-400 font-mono font-bold mb-8">Tracking ID: {trackingId}</p>
           <button onClick={() => navigate("/shipper")} className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg">Go to Dashboard</button>
         </div>
       </div>

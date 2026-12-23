@@ -53,6 +53,8 @@ ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS shipment_type text;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS status text;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS tracking_number text;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS tracking_id text;
+-- Backfill existing shipments: set tracking_number = tracking_id where tracking_number is null
+UPDATE public.shipments SET tracking_number = tracking_id WHERE tracking_number IS NULL AND tracking_id IS NOT NULL;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS declared_value numeric;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS price numeric;
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS cost numeric;
