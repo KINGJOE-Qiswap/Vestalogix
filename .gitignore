@@ -6,3 +6,4 @@ build.log
 *.timestamp-*.mjs
 .vercel
 .env*
+dev_server.log

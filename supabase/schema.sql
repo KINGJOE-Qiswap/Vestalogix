@@ -163,3 +163,35 @@ CREATE POLICY contacts_public_select ON public.contacts
   USING (true);
 
 GRANT SELECT, INSERT ON public.contacts TO anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS public.documents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  description text,
+  file_path text NOT NULL,
+  file_url text,
+  file_type text,
+  file_size bigint,
+  sender_id uuid,
+  sender_name text,
+  sender_email text,
+  receiver_name text,
+  receiver_email text NOT NULL,
+  status text DEFAULT 'sent',
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS documents_public_access ON public.documents;
+CREATE POLICY documents_public_access ON public.documents
+  FOR ALL TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.documents TO anon, authenticated;
+
+-- NOTE: Supabase Storage buckets cannot be created via SQL.
+-- Create a (public) bucket named 'documents' in Supabase Storage for
+-- upload/download in src/pages/documents.jsx to work.
