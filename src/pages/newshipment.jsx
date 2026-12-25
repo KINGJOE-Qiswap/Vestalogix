@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function NewShipment() {
   const [fd, setFd] = useState({ receiverName: "", origin: "", destination: "", weight: "", shipmentType: "", declaredValue: "" });
@@ -10,6 +10,14 @@ export default function NewShipment() {
   const [success, setSuccess] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const service = searchParams.get("service");
+    if (service && !fd.shipmentType) {
+      setFd({ ...fd, shipmentType: service });
+    }
+  }, [searchParams, fd.shipmentType]);
 
   const handleChange = (e) => setFd({ ...fd, [e.target.name]: e.target.value });
 
@@ -90,7 +98,7 @@ export default function NewShipment() {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1">Type</label>
-              <select name="shipmentType" onChange={handleChange} className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all">
+              <select name="shipmentType" value={fd.shipmentType} onChange={handleChange} className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all">
                 <option value="">Select Type</option>
                 <option value="Document">Document</option>
                 <option value="Parcel">Parcel</option>

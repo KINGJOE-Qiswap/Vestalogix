@@ -3,44 +3,95 @@ import { Link } from 'react-router-dom';
 
 const services = [
   {
-    title: 'Freight Forwarding',
-    shortDescription:
-      'End-to-end ocean, air, and road freight with real-time tracking and competitive rates across major trade routes.',
+    title: 'Air Freight',
+    shortDescription: 'Fast, time-sensitive air cargo for domestic and international shipments.',
     description:
-      'Vestalogix moves parcels and cargo by land, air and sea — within Lagos, across Nigeria, and from Nigeria to Canada and worldwide.',
+      'Speed up your supply chain with air freight services for urgent, high-value, or time-critical cargo across domestic and international routes.',
     includes: [
-      'Intrastate (within Lagos by land)',
-      'Interstate (state to state by land and air)',
-      'International (Nigeria to Canada / worldwide by air and sea)',
-      'Door-to-door pickup',
-      'Export documentation',
-      'Tracking with Tracking ID',
+      'Domestic and international air cargo',
+      'Express and economy options',
+      'Real-time tracking with Tracking ID',
+      'Airport-to-airport and door-to-door',
+      'Customs documentation support',
     ],
     howItWorks: [
-      'Request quote on WhatsApp',
-      'Drop off in Ikeja or request pickup',
+      'Book your air freight service',
+      'Drop off or schedule pickup',
+      'Cargo flown to destination airport',
+      'Cleared and delivered to door',
       'Track with Tracking ID',
-      'Doorstep delivery.',
     ],
     pricing: [
-      { label: 'Within Lagos', price: 'From ₦1,500', time: 'Same day, 1-3 hrs' },
-      { label: 'Lagos to Abuja / PH / Kano (Land)', price: 'From ₦3,500', time: '24-72 hrs' },
-      { label: 'Lagos to Abuja Air (5kg)', price: 'From ₦21,000', time: '24-48 hrs' },
-      { label: 'Lagos to Ontario Value Air', price: 'From ₦14,500/kg (10kg min)', time: '10-15 business days' },
-      { label: 'Lagos to Canada Express', price: 'From ₦25,000/kg (1kg min)', time: '3-5 days' },
-      { label: 'Lagos to Canada Sea', price: 'From ₦400/kg (100kg min)', time: '2-4 months' },
+      { label: 'Domestic Air', price: 'From ₦12,000/kg', time: '24-48 hrs' },
+      { label: 'International Air', price: 'From ₦25,000/kg', time: '3-7 days' },
     ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 2l3-1m0 0l-3 9m-3 9h-7.5m-1.5 0L12 3m4.5 15L12 3" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Sea Freight',
+    shortDescription: 'Cost-effective ocean shipping for large volumes and heavy cargo worldwide.',
+    description:
+      'Move large volumes and heavy cargo affordably with FCL and LCL ocean shipping to ports around the world.',
+    includes: [
+      'Full Container Load (FCL)',
+      'Less than Container Load (LCL)',
+      'Ocean freight worldwide',
+      'Port-to-port and door-to-door',
+      'Customs documentation support',
+    ],
+    howItWorks: [
+      'Book your sea freight service',
+      'Deliver cargo to port of loading',
+      'Cargo shipped to destination port',
+      'Customs clearance arranged',
+      'Delivered to final destination',
+    ],
+    pricing: [
+      { label: 'LCL (per cbm)', price: 'From ₦8,000', time: '2-4 months' },
+      { label: 'FCL 20ft container', price: 'From ₦450,000', time: '2-4 months' },
+    ],
+    icon: (
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 14l2-12m2 12l2-12M4 4l2 12m2 12l2-12m5-8L7 12m9 12l2-12" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Road Transportation',
+    shortDescription: 'Reliable trucking and road freight for domestic and cross-border deliveries.',
+    description:
+      'Reliable trucking and road freight for domestic and cross-border deliveries, from parcels to full truckloads.',
+    includes: [
+      'Domestic trucking and haulage',
+      'Cross-border road freight',
+      'Less-than-truckload (LTL)',
+      'Full truckload (FTL)',
+      'Real-time GPS tracking',
+    ],
+    howItWorks: [
+      'Book your road transport service',
+      'We pick up your goods',
+      'Cargo transported by road',
+      'Delivered to destination',
+      'Track your shipment live',
+    ],
+    pricing: [
+      { label: 'Within City', price: 'From ₦3,500', time: 'Same day' },
+      { label: 'Interstate', price: 'From ₦15,000', time: '1-3 days' },
+    ],
+    icon: (
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16m6 16l4-16m2 16l4-16m-11 5H9m12 0h2.25a.75.75 0 00.75-.75v-3a.75.75 0 00-.75-.75H21m-7.5 6h-12a.75.75 0 01-.75-.75V16.5c0-.414.336-.75.75-.75h9a.75.75 0 01.75.75v1.125c0 .414.336.75.75.75H18a.75.75 0 01.75-.75V16.5a.75.75 0 01-.75-.75z" />
       </svg>
     ),
   },
   {
     title: 'Warehousing & Storage',
-    shortDescription:
-      'Secure, climate-controlled storage solutions with inventory management and flexible short- or long-term options.',
+    shortDescription: 'Secure, climate-controlled storage with inventory management and flexible terms.',
     description:
       'Secure storage in Ikeja, Lagos for businesses, online sellers and individuals before interstate or international shipping.',
     includes: [
@@ -48,12 +99,14 @@ const services = [
       'Dedicated space 50sqm-500sqm',
       'Inventory tracking',
       'Pick, pack and dispatch',
+      'Climate-controlled options',
     ],
     howItWorks: [
       'Contact us for a storage quote',
       'Deliver goods to our Ikeja warehouse',
       'We track your inventory',
       'Pick, pack and dispatch on demand',
+      'Retrieve or ship out anytime',
     ],
     pricing: [
       { label: 'Pallet storage', price: 'From ₦15,000/pallet/month', time: '' },
@@ -67,21 +120,82 @@ const services = [
     ),
   },
   {
-    title: 'Last-Mile Delivery',
-    shortDescription:
-      'Reliable door-to-door delivery connecting ports and warehouses to final customers across urban and rural areas.',
+    title: 'Customs Clearance',
+    shortDescription: 'Hassle-free documentation and border compliance handled by experienced brokers.',
     description:
-      'Same-day bike and van delivery across Lagos for documents, parcels, shop orders and business deliveries.',
+      'We handle Nigeria Customs Service (Form M, PAAR) and Canada CBSA clearance so shipments are not stuck at the port.',
+    includes: [
+      'Form M + PAAR support',
+      'Duty calculation',
+      'SON / NAFDAC guidance if needed',
+      'Port to warehouse haulage arrangement',
+      'CBSA clearance for Canada',
+    ],
+    howItWorks: [
+      'Submit your shipment documents',
+      'We handle Form M and PAAR processing',
+      'Duty calculated and paid (PAAR shown first)',
+      'Goods cleared and delivered to warehouse',
+      'Receive clearance confirmation',
+    ],
+    pricing: [
+      { label: 'Service support', price: 'From ₦30,000', time: '' },
+      { label: 'Government duty', price: '5-35% of CIF value + VAT 7.5%', time: '' },
+      { label: 'Clearance time', price: '5-15 working days', time: 'if documents complete' },
+    ],
+    icon: (
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Freight Forwarding',
+    shortDescription: 'End-to-end logistics coordination across air, sea, and road for any shipment.',
+    description:
+      'Vestalogix moves parcels and cargo by land, air and sea — within Lagos, across Nigeria, and from Nigeria to Canada and worldwide.',
+    includes: [
+      'Intrastate (within Lagos by land)',
+      'Interstate (state to state by land and air)',
+      'International (Nigeria to Canada / worldwide)',
+      'Door-to-door pickup',
+      'Export documentation',
+    ],
+    howItWorks: [
+      'Request quote on WhatsApp',
+      'Drop off in Ikeja or request pickup',
+      'Track with Tracking ID',
+      'Doorstep delivery',
+      'Delivery confirmation',
+    ],
+    pricing: [
+      { label: 'Within Lagos', price: 'From ₦1,500', time: 'Same day, 1-3 hrs' },
+      { label: 'Interstate Land', price: 'From ₦3,500', time: '24-72 hrs' },
+    ],
+    icon: (
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Door-to-Door Delivery',
+    shortDescription: "Seamless pickup and delivery straight to the customer's doorstep.",
+    description:
+      'Same-day bike and van delivery across Lagos for documents, parcels, shop orders and business deliveries straight to the door.',
     includes: [
       'Same-day bike delivery',
       'Van delivery for larger parcels',
       'Documents and shop orders',
       'Business deliveries across Lagos',
+      'Proof of delivery provided',
     ],
     howItWorks: [
       'Request a delivery quote',
       'We pick up your item',
       'Same-day delivery across Lagos',
+      'Delivered to doorstep',
       'Proof of delivery provided',
     ],
     pricing: [
@@ -98,31 +212,61 @@ const services = [
     ),
   },
   {
-    title: 'Customs Clearance',
-    shortDescription:
-      'Hassle-free documentation and border compliance handled by experienced brokers to keep your goods moving.',
+    title: 'Reverse Logistics',
+    shortDescription: 'Efficient returns, recycling, and product recovery management.',
     description:
-      'We handle Nigeria Customs Service (Form M, PAAR) and Canada CBSA clearance so shipments are not stuck at the port.',
+      'Manage product returns, recycling, and recovery efficiently with end-to-end reverse logistics from customer back to warehouse.',
     includes: [
-      'Form M + PAAR support',
-      'Duty calculation',
-      'SON / NAFDAC guidance if needed',
-      'Port to warehouse haulage arrangement',
+      'Customer returns pickup',
+      'Product recycling and disposal',
+      'Refurbishment and recovery',
+      'Return-to-warehouse haulage',
+      'Returns tracking and reporting',
     ],
     howItWorks: [
-      'Submit your shipment documents',
-      'We handle Form M and PAAR processing',
-      'Duty calculated and paid (PAAR shown first)',
-      'Goods cleared and delivered to warehouse',
+      'Customer initiates a return',
+      'We pick up the returned item',
+      'Item transported back to warehouse',
+      'Inspected and sorted',
+      'Restocked, recycled or disposed',
     ],
     pricing: [
-      { label: 'Service support', price: 'From ₦30,000', time: '' },
-      { label: 'Government duty', price: '5-35% of CIF value + VAT 7.5%', time: '' },
-      { label: 'Clearance time', price: '5-15 working days (if documents complete)', time: '' },
+      { label: 'Return pickup', price: 'From ₦2,500', time: 'Same day' },
+      { label: 'Reverse haulage', price: 'From ₦8,000', time: '1-3 days' },
     ],
     icon: (
       <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 4a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2H7z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l2-2m0 0l2-2m-2 2l-2-2m-2 2l2 2" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Supply Chain / 3PL',
+    shortDescription: 'Full third-party logistics and supply chain management solutions.',
+    description:
+      'Complete third-party logistics (3PL) and supply chain management — warehousing, transport, fulfillment, and distribution under one roof.',
+    includes: [
+      'Warehousing and distribution',
+      'Transport management',
+      'Order fulfillment',
+      'Inventory management',
+      'Supply chain consulting',
+    ],
+    howItWorks: [
+      'Consultation and needs analysis',
+      'Custom 3PL solution design',
+      'Warehousing and transport setup',
+      'Ongoing fulfillment and distribution',
+      'Performance reporting and optimization',
+    ],
+    pricing: [
+      { label: '3PL setup', price: 'From ₦50,000', time: 'One-time' },
+      { label: 'Monthly management', price: 'Custom quote', time: 'Ongoing' },
+    ],
+    icon: (
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26 3.414 1.26 4.686 0L20.5 10.343a2 2 0 000-2.828l-5-5A2 2 0 0016.5 4h-2.5l-1 1v5.172a2 2 0 00-.586 1.414l-5 5c-1.26 1.26-3.414 1.26-4.686 0L5.5 9.343a2 2 0 000-2.828l-5-5A2 2 0 004.914 5H4l-1-1z" />
       </svg>
     ),
   },
@@ -178,6 +322,12 @@ export default function Services() {
               >
                 Learn more <span aria-hidden="true">→</span>
               </button>
+              <Link
+                to={`/new?service=${encodeURIComponent(service.title)}`}
+                className="w-full py-3 mt-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl text-center transition-colors shadow-lg shadow-blue-600/30 block"
+              >
+                Book This Service
+              </Link>
             </div>
           ))}
         </div>

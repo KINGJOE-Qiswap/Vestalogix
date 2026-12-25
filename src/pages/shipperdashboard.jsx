@@ -75,7 +75,39 @@ export default function ShipperDashboard() {
             </div>
           ))}
         </div>
+
+        {/* Quick Services */}
+        <div className="mt-12">
+          <h2 className="text-2xl font-bold text-white mb-6">Book a Service</h2>
+          <p className="text-slate-400 mb-8">Select a service to create a new shipment pre-filled with that service type.</p>
+          <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {DASHBOARD_SERVICES.map((s) => (
+              <div key={s.title} className="bg-slate-900 border border-white/10 rounded-xl p-5">
+                <h3 className="font-bold text-white mb-1">{s.title}</h3>
+                <p className="text-sm text-slate-400 mb-4">{s.shortDescription}</p>
+                <Link
+                  to={`/new?service=${encodeURIComponent(s.title)}`}
+                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg text-center transition-colors block"
+                >
+                  Book This Service
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+const DASHBOARD_SERVICES = [
+  { title: "Air Freight", shortDescription: "Fast, time-sensitive air cargo for domestic and international shipments." },
+  { title: "Sea Freight", shortDescription: "Cost-effective ocean shipping for large volumes and heavy cargo worldwide." },
+  { title: "Road Transportation", shortDescription: "Reliable trucking and road freight for domestic and cross-border deliveries." },
+  { title: "Warehousing & Storage", shortDescription: "Secure, climate-controlled storage with inventory management and flexible terms." },
+  { title: "Customs Clearance", shortDescription: "Hassle-free documentation and border compliance handled by experienced brokers." },
+  { title: "Freight Forwarding", shortDescription: "End-to-end logistics coordination across air, sea, and road for any shipment." },
+  { title: "Door-to-Door Delivery", shortDescription: "Seamless pickup and delivery straight to the customer's doorstep." },
+  { title: "Reverse Logistics", shortDescription: "Efficient returns, recycling, and product recovery management." },
+  { title: "Supply Chain / 3PL", shortDescription: "Full third-party logistics and supply chain management solutions." },
+];
