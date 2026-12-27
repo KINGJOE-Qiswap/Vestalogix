@@ -3,8 +3,20 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+const SERVICE_OPTIONS = [
+  "Air Freight",
+  "Sea Freight",
+  "Road Transportation",
+  "Warehousing & Storage",
+  "Customs Clearance",
+  "Freight Forwarding",
+  "Door-to-Door Delivery",
+  "Reverse Logistics",
+  "Supply Chain / 3PL",
+];
+
 export default function NewShipment() {
-  const [fd, setFd] = useState({ receiverName: "", origin: "", destination: "", weight: "", shipmentType: "", declaredValue: "" });
+  const [fd, setFd] = useState({ receiverName: "", origin: "", destination: "", weight: "", shipmentType: "", declaredValue: "", service: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
@@ -14,10 +26,10 @@ export default function NewShipment() {
 
   useEffect(() => {
     const service = searchParams.get("service");
-    if (service && !fd.shipmentType) {
-      setFd({ ...fd, shipmentType: service });
+    if (service && !fd.service) {
+      setFd({ ...fd, service: service });
     }
-  }, [searchParams, fd.shipmentType]);
+  }, [searchParams, fd.service]);
 
   const handleChange = (e) => setFd({ ...fd, [e.target.name]: e.target.value });
 
@@ -79,6 +91,15 @@ export default function NewShipment() {
         <h2 className="text-2xl font-bold mb-6">Create New Shipment</h2>
         {error && (<div className="mb-6 p-4 rounded-lg bg-red-900/20 border border-red-500/30 text-red-400 text-sm">{error}</div>)}
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Service</label>
+            <select name="service" value={fd.service} onChange={handleChange} className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all">
+              <option value="">Select Service</option>
+              {SERVICE_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1">Receiver Full Name</label>
             <input name="receiverName" onChange={handleChange} placeholder="Receiver Full Name" required className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
