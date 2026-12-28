@@ -65,6 +65,12 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Handles incomplete Pi payments without blocking the login flow
+  function onIncompletePaymentFound(payment) {
+    console.log("Incomplete Pi payment found:", payment);
+    // Incomplete payments are logged only; they must never block login.
+  }
+
   const signInWithPi = useCallback(async () => {
     setError(null);
     setLoading(true);
@@ -72,54 +78,55 @@ export function AuthProvider({ children }) {
     try {
       // Chrome/desktop must never reach the Pi SDK
       if (!isPiBrowser()) {
+        setLoading(false);
         return { success: false, fallback: true };
       }
 
-      // NEVER call Pi.authenticate() until Pi.init() has resolved
+      // NEVER call Pi.authenticate() until Pi.init() has resolved.
+      // initPiSdk() runs Pi.init({ version: "2.0", sandbox: false }) on the live domain.
       const Pi = await initPiSdk();
 
-      const result = await Pi.authenticate({
-        scope: 'username payments',
-      });
+      const result = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
 
-      if (result.error) {
-        throw new Error(result.error.message || 'Pi authentication failed');
+      const accessToken = result.accessToken;
+      const piUser = result.user || {};
+      const username = piUser.username || piUser.uid || "Pi User";
+
+      // Save Pi username + accessToken to session
+      sessionStorage.setItem("pi_accessToken", accessToken);
+      sessionStorage.setItem("pi_username", username);
+
+      // Create / find user in Supabase (best-effort; Pi provider may not be enabled).
+      // Falls back to a Pi user identity so the dashboard still loads after login.
+      let supabaseUser = null;
+      if (supabase) {
+        try {
+          const { data, error: sError } = await supabase.auth.signInWithIdToken({
+            provider: "pi",
+            token: accessToken,
+          });
+          if (sError) throw sError;
+          if (data.user) supabaseUser = data.user;
+        } catch (sErr) {
+          console.warn("[signInWithPi] Supabase Pi sign-in unavailable:", sErr.message);
+        }
       }
 
-      const { access_token, username } = result;
+      const user = supabaseUser ?? {
+        id: piUser.uid || `pi_${username}`,
+        email: null,
+        user_metadata: { username, pi: true, provider: "pi" },
+        aud: "authenticated",
+      };
 
-      // Sign in to Supabase with the Pi access token
-      const { data, error: supabaseError } = await supabase.auth.signInWithIdToken({
-        provider: 'pi',
-        token: access_token,
-      });
-
-      if (supabaseError) throw supabaseError;
-
-      if (data.user) {
-        setUser(data.user);
-        // Ensure profile exists in profiles table
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .upsert({
-            id: data.user.id,
-            username: username || data.user.email,
-            pi_username: username,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'id' });
-
-        if (profileError) console.warn('Profile upsert warning:', profileError.message);
-      }
-
-      return { success: true, user: data.user };
-    } catch (err) {
-      const msg = err.message || 'Authentication failed';
-      if (/init|SDK|not initialized/i.test(msg)) {
-        setError('Pi SDK failed to init - check Mainnet domain validation');
-      } else {
-        setError(msg);
-      }
+      setUser(user);
       setLoading(false);
+      return { success: true, user };
+    } catch (err) {
+      setLoading(false);
+      const msg = /init|SDK|not initialized|load/i.test(err.message)
+        ? "Pi SDK failed to init - check Mainnet domain validation"
+        : "Pi login failed, try Email login";
       return { success: false, error: msg };
     }
   }, []);

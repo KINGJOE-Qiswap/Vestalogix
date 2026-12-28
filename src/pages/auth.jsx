@@ -2,13 +2,16 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { useNavigate, Link } from "react-router-dom";
+import { isPiBrowser } from "../lib/usePiSdk";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
   const [emailLoading, setEmailLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
-  const { signInWithEmail, signUpWithEmail, clearError } = useAuth();
+  const [piLoading, setPiLoading] = useState(false);
+  const [piError, setPiError] = useState(null);
+  const { signInWithEmail, signUpWithEmail, signInWithPi, clearError } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -57,6 +60,24 @@ export default function Auth() {
     finally { setEmailLoading(false); }
   };
 
+  const handlePiLogin = async () => {
+    setError(null);
+    setPiLoading(true);
+    setPiError(null);
+    try {
+      const r = await signInWithPi();
+      if (r.success) {
+        navigate("/dashboard", { replace: true });
+      } else {
+        setPiError(r.error || "Pi login failed, try Email login");
+      }
+    } catch (e) {
+      setPiError("Pi login failed, try Email login");
+    } finally {
+      setPiLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4 text-white">
       <div className="w-full max-w-md bg-slate-900 rounded-xl shadow-2xl p-8 border border-white/10">
@@ -65,6 +86,22 @@ export default function Auth() {
           <h2 className="text-2xl font-bold text-white mb-2">{isLogin ? "Login to Vestalogix" : "Create Account"}</h2>
           <p className="text-sm text-slate-400">{isLogin ? "Sign in to manage shipments" : "Join Vestalogix today"}</p>
         </div>
+        {isPiBrowser() && (
+          <div className="space-y-3 mb-6">
+            <button
+              type="button"
+              onClick={handlePiLogin}
+              disabled={piLoading}
+              className="w-full bg-purple-700 text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-purple-800 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+            >
+              {piLoading ? "Signing in with Pi..." : "Continue with Pi"}
+            </button>
+            <p className="text-center text-xs text-slate-400">Pi login works inside Pi Browser only</p>
+            {piError && (
+              <p className="text-center text-sm text-red-600" role="alert">{piError}</p>
+            )}
+          </div>
+        )}
         <div className="relative mb-6">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-white/20"></span></div>
           <span className="relative px-4 text-xs font-medium text-slate-500 bg-slate-900">Or continue with email</span>
