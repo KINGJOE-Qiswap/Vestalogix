@@ -96,26 +96,20 @@ export function AuthProvider({ children }) {
       sessionStorage.setItem("pi_accessToken", accessToken);
       sessionStorage.setItem("pi_username", username);
 
-      // Create / find user in Supabase (best-effort; Pi provider may not be enabled).
-      // Falls back to a Pi user identity so the dashboard still loads after login.
-      let supabaseUser = null;
-      if (supabase) {
-        try {
-          const { data, error: sError } = await supabase.auth.signInWithIdToken({
-            provider: "pi",
-            token: accessToken,
-          });
-          if (sError) throw sError;
-          if (data.user) supabaseUser = data.user;
-        } catch (sErr) {
-          console.warn("[signInWithPi] Supabase Pi sign-in unavailable:", sErr.message);
-        }
+      const verifyRes = await fetch("/api/pi/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken, user: piUser }),
+      });
+      const verifyData = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok || !verifyData.verified) {
+        throw new Error(verifyData.error || "Pi verification failed");
       }
 
-      const user = supabaseUser ?? {
-        id: piUser.uid || `pi_${username}`,
+      const user = {
+        id: verifyData.user.uid,
         email: null,
-        user_metadata: { username, pi: true, provider: "pi" },
+        user_metadata: { username: verifyData.user.username, pi: true, provider: "pi" },
         aud: "authenticated",
       };
 

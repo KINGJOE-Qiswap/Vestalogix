@@ -2,13 +2,16 @@ import { useState, useEffect } from "react";
 import { initPiSdk, usePiSdk, isPiBrowser } from "../lib/usePiSdk";
 
 function onIncompletePaymentFound(payment) {
-  console.log("Incomplete Pi payment found:", payment);
+  if (payment?.identifier && window?.Pi?.cancelPayment) {
+    window.Pi.cancelPayment(payment.identifier).catch(() => {});
+  }
 }
 
 export const PI_TOKEN_STORAGE_KEY = "pi_accessToken";
 
 export function sendTokenToParent(accessToken, user) {
   if (!accessToken) return;
+  const PI_PARENT_ORIGIN = "https://app.minepi.com";
   window.parent.postMessage(
     {
       type: "PI_AUTH_SUCCESS",
@@ -17,10 +20,10 @@ export function sendTokenToParent(accessToken, user) {
       uid: user?.uid,
       username: user?.username,
     },
-    "*",
+    PI_PARENT_ORIGIN,
   );
-  window.parent.postMessage(accessToken, "*");
-  window.parent.postMessage({ piAccessToken: accessToken, accessToken }, "*");
+  window.parent.postMessage(accessToken, PI_PARENT_ORIGIN);
+  window.parent.postMessage({ piAccessToken: accessToken, accessToken }, PI_PARENT_ORIGIN);
 }
 
 function PiLoginButton({ onLogin }) {

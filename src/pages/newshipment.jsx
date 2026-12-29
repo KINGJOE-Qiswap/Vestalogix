@@ -15,6 +15,8 @@ const SERVICE_OPTIONS = [
   "Supply Chain / 3PL",
 ];
 
+import { calculatePricing, PI_USD_RATE } from "../config/pricing";
+
 export default function NewShipment() {
   const [fd, setFd] = useState({ receiverName: "", origin: "", destination: "", weight: "", shipmentType: "", declaredValue: "", service: "" });
   const [loading, setLoading] = useState(false);
@@ -38,6 +40,7 @@ export default function NewShipment() {
     setError(null);
     setLoading(true);
     try {
+      const pricing = calculatePricing(parseFloat(fd.weight) || 0);
       const trackingId = "VES" + Date.now().toString(36).toUpperCase();
       const { data, error: err } = await supabase
         .from("shipments")
@@ -53,7 +56,14 @@ export default function NewShipment() {
           shipment_type: fd.shipmentType,
           declared_value: parseFloat(fd.declaredValue) || 0,
           status: "Pending",
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
+          price_base_pi: pricing.base,
+          price_weight_pi: pricing.weightCharge,
+          price_surcharge_pi: pricing.surcharge,
+          price_vat_pi: pricing.vat,
+          price_total_pi: pricing.totalPi,
+          price_total_usd: pricing.totalUsd,
+          pi_usd_rate: PI_USD_RATE
         })
         .select()
         .single();
@@ -130,6 +140,17 @@ export default function NewShipment() {
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1">Declared Value (Pi)</label>
             <input name="declaredValue" onChange={handleChange} type="number" placeholder="0.0" className="w-full px-4 py-3 bg-slate-800/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all" />
+          </div>
+          <div className="text-sm text-slate-300 space-y-1">
+            {(() => { const p = calculatePricing(parseFloat(fd.weight)||0); return (
+              <>
+                <div>Base: {p.base.toFixed(8)} PI</div>
+                <div>Weight: {p.weightCharge.toFixed(8)} PI</div>
+                <div>Surcharge: {p.surcharge.toFixed(8)} PI</div>
+                <div>VAT: {p.vat.toFixed(8)} PI</div>
+                <div className="font-bold">Total: {p.totalPi.toFixed(8)} PI <span className="text-xs text-slate-500">(${p.totalUsd.toFixed(2)})</span></div>
+              </>
+            );})()}
           </div>
           <button type="submit" disabled={loading} className={loading ? "w-full py-3 rounded-lg text-white font-semibold opacity-70 cursor-not-allowed bg-blue-600" : "w-full py-3 rounded-lg text-white font-semibold bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30"}>
             {loading ? "Creating..." : "Create Shipment"}
