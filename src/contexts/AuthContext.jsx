@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [piBrowser, setPiBrowser] = useState(false);
@@ -106,6 +107,8 @@ export function AuthProvider({ children }) {
         throw new Error(verifyData.error || "Pi verification failed");
       }
 
+      console.log("[Pi login] Pi UID:", verifyData.user.uid, "Pi username:", verifyData.user.username);
+
       const user = {
         id: verifyData.user.uid,
         pi_uid: verifyData.user.uid,
@@ -116,21 +119,27 @@ export function AuthProvider({ children }) {
 
       // Fetch / create Pi profile row using Pi UID/username (no Supabase session required)
       try {
-        const { data: existing } = await supabase
+        const { data: existing, error: selErr } = await supabase
           .from("profiles")
           .select("*")
           .eq("pi_uid", verifyData.user.uid)
           .maybeSingle();
+        console.log("[Pi login] profile lookup by pi_uid:", verifyData.user.uid, "->", existing ?? "not found", selErr?.message ?? "");
         if (!existing) {
-          await supabase.from("profiles").insert({
+          const { data: inserted, error: insErr } = await supabase.from("profiles").insert({
             pi_uid: verifyData.user.uid,
             pi_username: verifyData.user.username,
             full_name: null,
             email: null,
-          });
+          }).select().maybeSingle();
+          console.log("[Pi login] profile insert:", inserted ?? "no row", insErr?.message ?? "");
+          if (inserted) setProfile(inserted);
+        } else {
+          setProfile(existing);
         }
       } catch (pErr) {
         console.warn("[signInWithPi] Profile upsert unavailable:", pErr.message);
+        setProfile({ pi_uid: verifyData.user.uid, pi_username: verifyData.user.username });
       }
 
       setUser(user);
@@ -206,6 +215,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
+      profile,
       loading,
       error,
       isPiBrowser: piBrowser,

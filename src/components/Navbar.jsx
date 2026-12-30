@@ -88,7 +88,7 @@ const mobileLinks = (links, closeMenu) => (
 );
 
 export default function Navbar() {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, profile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
@@ -160,7 +160,7 @@ export default function Navbar() {
           {logo}
           {desktopLinks(appLinks, closeMenu, pathname)}
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-slate-300">@{user?.user_metadata?.username || "Pi User"}</span>
+            <span className="hidden sm:inline text-xs text-slate-300">@{profile?.pi_username || user?.user_metadata?.username || "Pi User"}</span>
             <button
               onClick={handleLogout}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40"

@@ -82,7 +82,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4 text-white">
       <div className="w-full max-w-md bg-slate-900 rounded-xl shadow-2xl p-8 border border-white/10">
         <div className="text-center mb-8">
-          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold mx-auto mb-3">V</div>
+          <img src="/logo.png" alt="Vestalogix" className="w-24 h-24 object-contain mx-auto mb-3 rounded-lg" />
           <h2 className="text-2xl font-bold text-white mb-2">{isLogin ? "Login to Vestalogix" : "Create Account"}</h2>
           <p className="text-sm text-slate-400">{isLogin ? "Sign in to manage shipments" : "Join Vestalogix today"}</p>
         </div>
