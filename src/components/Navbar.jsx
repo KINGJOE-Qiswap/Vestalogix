@@ -24,9 +24,7 @@ const logo = (
     to="/"
     className="flex items-center gap-2 text-white font-bold text-xl tracking-tight"
   >
-    <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-blue-600/30">
-      V
-    </div>
+    <img src="/logo.png" alt="Vestalogix" className="w-8 h-8 rounded-lg shadow-lg shadow-blue-600/30 object-contain" />
     <span>Vestalogix</span>
   </Link>
 );
