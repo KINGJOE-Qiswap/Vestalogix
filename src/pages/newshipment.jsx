@@ -22,6 +22,7 @@ export default function NewShipment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [createdTrackingId, setCreatedTrackingId] = useState(null);
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -68,15 +69,17 @@ export default function NewShipment() {
         .select()
         .single();
       if (err) throw err;
+      const finalTrackingId = data?.tracking_id || trackingId;
       const { error: trackingError } = await supabase.from("tracking_events").insert({
         shipment_id: data.id,
-        tracking_id: trackingId,
+        tracking_id: finalTrackingId,
         status: "Pending",
         location: fd.origin,
         description: "Shipment created",
         created_at: new Date().toISOString()
       });
       if (trackingError) throw trackingError;
+      setCreatedTrackingId(finalTrackingId);
       setSuccess(true);
     } catch (e) { setError(e.message || "Failed to create shipment"); }
     finally { setLoading(false); }
@@ -89,7 +92,7 @@ export default function NewShipment() {
           <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-6">✓</div>
           <h2 className="text-2xl font-bold mb-4">Shipment Created!</h2>
           <p className="text-slate-400 mb-6">Your shipment has been created.</p>
-          <p className="text-blue-400 font-mono font-bold mb-8">Tracking ID: {trackingId}</p>
+          <p className="text-blue-400 font-mono font-bold mb-8">Tracking ID: {createdTrackingId}</p>
           <button onClick={() => navigate("/shipper")} className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg">Go to Dashboard</button>
         </div>
       </div>
