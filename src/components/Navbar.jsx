@@ -161,12 +161,15 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-20">
           {logo}
           {desktopLinks(appLinks, closeMenu, pathname)}
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40"
-          >
-            Logout
-          </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline text-xs text-slate-300">@{user?.user_metadata?.username || "Pi User"}</span>
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40"
+            >
+              Logout
+            </button>
+          </div>
           {mobileToggle(isOpen, () => setIsOpen((prev) => !prev))}
         </div>
       </div>

@@ -108,10 +108,30 @@ export function AuthProvider({ children }) {
 
       const user = {
         id: verifyData.user.uid,
+        pi_uid: verifyData.user.uid,
         email: null,
         user_metadata: { username: verifyData.user.username, pi: true, provider: "pi" },
         aud: "authenticated",
       };
+
+      // Fetch / create Pi profile row using Pi UID/username (no Supabase session required)
+      try {
+        const { data: existing } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("pi_uid", verifyData.user.uid)
+          .maybeSingle();
+        if (!existing) {
+          await supabase.from("profiles").insert({
+            pi_uid: verifyData.user.uid,
+            pi_username: verifyData.user.username,
+            full_name: null,
+            email: null,
+          });
+        }
+      } catch (pErr) {
+        console.warn("[signInWithPi] Profile upsert unavailable:", pErr.message);
+      }
 
       setUser(user);
       setLoading(false);
